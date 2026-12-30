@@ -19,6 +19,7 @@ jobs:
           --collect-all gradio_client --collect-all safehttpx --collect-all groovy
           --collect-all inflect --collect-all typeguard --collect-all pedalboard
           --recursive-copy-metadata coqui-tts
+          --collect-all ko_speech_tools --collect-all anyascii
       - name: Agregar FFmpeg
         run: |
           choco install ffmpeg -y
