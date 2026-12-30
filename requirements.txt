@@ -1,0 +1,9 @@
+coqui-tts==0.27.5
+transformers>=4.57,<5
+gradio>=5.49,<6
+soundfile
+pydub
+scipy
+numpy
+pedalboard
+audioop-lts; python_version >= "3.13"
