@@ -1,0 +1,29 @@
+name: Crear EXE
+on: workflow_dispatch
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias (versión CPU)
+        run: |
+          pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt pyinstaller
+      - name: Empaquetar
+        run: >
+          pyinstaller app.py --name VoxClone --onedir --noconfirm
+          --collect-all TTS --collect-all trainer --collect-all gradio
+          --collect-all gradio_client --collect-all safehttpx --collect-all groovy
+          --collect-all inflect --collect-all typeguard --collect-all pedalboard
+          --recursive-copy-metadata coqui-tts
+      - name: Agregar FFmpeg
+        run: |
+          choco install ffmpeg -y
+          Copy-Item C:\ProgramData\chocolatey\lib\ffmpeg\tools\ffmpeg\bin\ff*.exe dist\VoxClone\
+      - uses: actions/upload-artifact@v6
+        with:
+          name: VoxClone-Windows
+          path: dist/VoxClone
