@@ -24,6 +24,10 @@ jobs:
         run: |
           choco install ffmpeg -y
           Copy-Item C:\ProgramData\chocolatey\lib\ffmpeg\tools\ffmpeg\bin\ff*.exe dist\VoxClone\
+      - name: Agregar la lista de modelos
+        run: |
+          $tts = python -c "import importlib.util as u; print(u.find_spec('TTS').submodule_search_locations[0])"
+          Copy-Item "$tts\.models.json" dist\VoxClone\_internal\TTS\ -Force
       - name: Probar que el .exe arranca
         timeout-minutes: 10
         env:
@@ -33,3 +37,4 @@ jobs:
         with:
           name: VoxClone-Windows
           path: dist/VoxClone
+          include-hidden-files: true
