@@ -1,19 +1,24 @@
 """VoxClone Studio: clonación de voz local en español con XTTS v2."""
-import json, re, shutil, tempfile, textwrap, uuid
+import json, os, re, shutil, sys, tempfile, textwrap, uuid
 from pathlib import Path
 
+print("Iniciando VoxClone, puede tardar varios minutos...", flush=True)
+print("1/4 Cargando librerías", flush=True)
 import gradio as gr
 import numpy as np
 import soundfile as sf
 import torch
-from pydub import AudioSegment
 from TTS.api import TTS
 
 from emociones import EMOCIONES, aplicar_emocion, parametros_xtts
 from efectos_audio import aplicar_efectos
 
-VOCES = Path(__file__).parent / "voces_guardadas"
+# En el .exe, las voces y FFmpeg están junto al ejecutable
+RAIZ = Path(sys.executable if getattr(sys, "frozen", False) else __file__).parent
+os.environ["PATH"] = str(RAIZ) + os.pathsep + os.environ["PATH"]
+VOCES = RAIZ / "voces_guardadas"
 VOCES.mkdir(exist_ok=True)
+from pydub import AudioSegment
 SALIDAS = Path(tempfile.mkdtemp())
 SR = 24000  # frecuencia de salida de XTTS v2
 MODELO = None
@@ -23,6 +28,7 @@ def cargar_modelo():
     global MODELO
     if MODELO is None:
         dispositivo = "cuda" if torch.cuda.is_available() else "cpu"
+        print("2/4 Preparando el modelo (la primera vez descarga unos 2 GB)", flush=True)
         api = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to(dispositivo)
         MODELO = api.synthesizer.tts_model
     return MODELO
@@ -206,5 +212,9 @@ with gr.Blocks(title="VoxClone Studio", css=CSS,
     b_borrar.click(borrar, [lista, seguro], [lista, seguro])
 
 if __name__ == "__main__":
-    cargar_modelo()  # así la licencia se acepta en la ventana negra
+    if os.environ.get("VOXCLONE_PRUEBA"):
+        sys.exit(0)  # GitHub solo comprueba que todo se importa
+    cargar_modelo()
+    print("3/4 Modelo listo", flush=True)
+    print("4/4 Abriendo http://127.0.0.1:7860", flush=True)
     app.queue(default_concurrency_limit=1).launch(inbrowser=True)
