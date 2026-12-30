@@ -11,7 +11,7 @@ jobs:
       - name: Instalar dependencias (versión CPU)
         run: |
           pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt pyinstaller
+          pip install -r requirements.txt pyinstaller six
       - name: Empaquetar
         run: >
           pyinstaller app.py --name VoxClone --onedir --noconfirm
@@ -19,11 +19,16 @@ jobs:
           --collect-all gradio_client --collect-all safehttpx --collect-all groovy
           --collect-all inflect --collect-all typeguard --collect-all pedalboard
           --recursive-copy-metadata coqui-tts
-          --collect-all ko_speech_tools --collect-all anyascii
+          --collect-all ko_speech_tools --collect-all anyascii --hidden-import six
       - name: Agregar FFmpeg
         run: |
           choco install ffmpeg -y
           Copy-Item C:\ProgramData\chocolatey\lib\ffmpeg\tools\ffmpeg\bin\ff*.exe dist\VoxClone\
+      - name: Probar que el .exe arranca
+        timeout-minutes: 10
+        env:
+          VOXCLONE_PRUEBA: "1"
+        run: .\dist\VoxClone\VoxClone.exe
       - uses: actions/upload-artifact@v6
         with:
           name: VoxClone-Windows
